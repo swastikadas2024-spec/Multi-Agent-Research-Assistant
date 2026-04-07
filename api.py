@@ -36,6 +36,19 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://127.0.0.1:8000")
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "")
+
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+if FRONTEND_BASE_URL and FRONTEND_BASE_URL not in allowed_origins:
+    allowed_origins.append(FRONTEND_BASE_URL)
+
+if CORS_ALLOWED_ORIGINS:
+    for origin in [value.strip() for value in CORS_ALLOWED_ORIGINS.split(",") if value.strip()]:
+        if origin not in allowed_origins:
+            allowed_origins.append(origin)
 
 google_oauth_states: dict[str, float] = {}
 google_login_codes: dict[str, tuple[dict[str, object], float]] = {}
@@ -44,7 +57,7 @@ GOOGLE_CODE_TTL_SECONDS = 120
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+python-dotenv
+python-jose[cryptography]
+werkzeug
+httpx
+tavily-python
+groq
+langgraph
+twilio
+google-auth
+email-validator
+pydantic-settings

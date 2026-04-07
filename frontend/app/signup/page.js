@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE } from '../lib/config';
 import styles from './auth.module.css';
 
 export default function SignupPage() {
@@ -19,13 +20,13 @@ export default function SignupPage() {
 
   const handleGoogleSignup = async () => {
     setError('');
-    const statusResponse = await fetch('http://127.0.0.1:8000/auth/google/status');
+    const statusResponse = await fetch(`${API_BASE}/auth/google/status`);
     const statusData = await statusResponse.json();
     if (!statusData.configured) {
       setError('Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend .env.');
       return;
     }
-    window.location.href = 'http://127.0.0.1:8000/auth/google/login';
+    window.location.href = `${API_BASE}/auth/google/login`;
   };
 
   const handleBasicSubmit = async (e) => {

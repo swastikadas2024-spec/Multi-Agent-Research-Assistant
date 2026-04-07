@@ -4,8 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-
-const API_BASE = "http://127.0.0.1:8000";
+import { API_BASE } from "./lib/config";
 
 function HomeContent() {
   const router = useRouter();

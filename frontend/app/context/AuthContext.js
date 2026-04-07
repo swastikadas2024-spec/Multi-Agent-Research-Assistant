@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { API_BASE } from '../lib/config';
 
 const AuthContext = createContext();
 
@@ -36,7 +37,7 @@ export const AuthProvider = ({ children }) => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/register', {
+      const response = await fetch(`${API_BASE}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password, phone }),
@@ -70,7 +71,7 @@ export const AuthProvider = ({ children }) => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/login', {
+      const response = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -104,7 +105,7 @@ export const AuthProvider = ({ children }) => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/google/exchange', {
+      const response = await fetch(`${API_BASE}/auth/google/exchange`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),
@@ -146,7 +147,7 @@ export const AuthProvider = ({ children }) => {
 
   const requestPhoneVerification = async (phone) => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/request-phone-verification', {
+      const response = await fetch(`${API_BASE}/auth/request-phone-verification`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -169,7 +170,7 @@ export const AuthProvider = ({ children }) => {
 
   const verifyPhone = async (code) => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/verify-phone', {
+      const response = await fetch(`${API_BASE}/auth/verify-phone`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -184,7 +185,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       // Update user state
-      const userResponse = await fetch('http://127.0.0.1:8000/auth/me', {
+      const userResponse = await fetch(`${API_BASE}/auth/me`, {
         headers: { 'Authorization': `Bearer ${accessToken}` },
       });
       const updatedUser = await userResponse.json();

@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 
-export default function GoogleAuthCallbackPage() {
+function GoogleAuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { completeGoogleLogin } = useAuth();
@@ -57,5 +57,13 @@ export default function GoogleAuthCallbackPage() {
         <p style={{ margin: 0 }}>{message}</p>
       </section>
     </main>
+  );
+}
+
+export default function GoogleAuthCallbackPage() {
+  return (
+    <Suspense fallback={<main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--ink)', fontFamily: 'Georgia, serif' }}><p>Loading...</p></main>}>
+      <GoogleAuthCallbackContent />
+    </Suspense>
   );
 }
