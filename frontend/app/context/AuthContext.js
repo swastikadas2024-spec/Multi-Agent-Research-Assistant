@@ -9,28 +9,40 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [accessToken, setAccessToken] = useState(null);
   const [refreshToken, setRefreshToken] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   // Load tokens from localStorage on mount
   useEffect(() => {
-    const storedTheme = localStorage.getItem('ui-theme');
-    const initialTheme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'dark';
-    document.documentElement.setAttribute('data-theme', initialTheme);
-    localStorage.setItem('ui-theme', initialTheme);
+    setIsLoading(true);
+    try {
+      const storedTheme = localStorage.getItem('ui-theme');
+      const initialTheme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'dark';
+      document.documentElement.setAttribute('data-theme', initialTheme);
+      localStorage.setItem('ui-theme', initialTheme);
 
-    const storedAccessToken = localStorage.getItem('accessToken');
-    const storedRefreshToken = localStorage.getItem('refreshToken');
-    const storedUser = localStorage.getItem('user');
+      const storedAccessToken = localStorage.getItem('accessToken');
+      const storedRefreshToken = localStorage.getItem('refreshToken');
+      const storedUser = localStorage.getItem('user');
 
-    if (storedAccessToken) {
-      setAccessToken(storedAccessToken);
-      setRefreshToken(storedRefreshToken);
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+      if (storedAccessToken) {
+        setAccessToken(storedAccessToken);
+        setRefreshToken(storedRefreshToken);
+        if (storedUser) {
+          setUser(JSON.parse(storedUser));
+        }
       }
+    } catch (_err) {
+      // Recover from corrupted localStorage auth state.
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+      setAccessToken(null);
+      setRefreshToken(null);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
   const register = async (email, password, phone = null) => {
