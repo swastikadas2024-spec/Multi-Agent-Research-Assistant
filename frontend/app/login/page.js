@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
@@ -14,6 +14,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isMounted = useRef(true);
+  // Prevent state updates on unmounted
+  React.useEffect(() => { isMounted.current = true; return () => { isMounted.current = false; }; }, []);
 
   const handleGoogleLogin = async () => {
     setError('');
@@ -44,13 +47,16 @@ export default function LoginPage() {
       return;
     }
 
-    const result = await login(email, password);
-    if (result.success) {
-      router.push('/');
-    } else {
-      setError(result.error);
+    try {
+      const result = await login(email, password);
+      if (result.success) {
+        router.push('/');
+      } else {
+        setError(result.error);
+      }
+    } finally {
+      if (isMounted.current) setIsSubmitting(false);
     }
-    setIsSubmitting(false);
   };
 
   return (
@@ -74,7 +80,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
-              disabled={isSubmitting || isLoading}
+              disabled={isSubmitting}
             />
           </div>
 
@@ -86,16 +92,16 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              disabled={isSubmitting || isLoading}
+              disabled={isSubmitting}
             />
           </div>
 
           <button
             type="submit"
             className={styles.submitBtn}
-            disabled={isSubmitting || isLoading}
+            disabled={isSubmitting}
           >
-            {isSubmitting || isLoading ? 'Signing in...' : 'Sign In'}
+            {isSubmitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
